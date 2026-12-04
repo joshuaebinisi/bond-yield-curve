@@ -25,7 +25,7 @@ A 100 bp rise takes the 10y 5% bond down 7.6% and a 100 bp fall takes it up 8.3%
 
 ## Limits
 
-- Linear interpolation of par yields makes the forward curve jumpy near the 20-year point, where the curve turns down. The zero curve is fine, but the implied 10 to 20 year forward (6.1%) is an artifact. A smooth fit such as Nelson-Siegel or a spline would fix it.
+- Linear interpolation of par yields makes the forward curve jumpy near the 20-year point, where the curve turns down. The zero curve is fine, but a 6-month forward drawn out to 30 years spikes and then drops, so the chart stops the forward line at 10 years and the table quotes a 10 to 30 year forward instead of 10 to 20. A smooth fit such as Nelson-Siegel or a spline would fix it.
 - Treasury publishes par yields at constant maturities, not each bond's own quote, so this prices stylised bonds, not specific CUSIPs.
 - Settlement is treated as a coupon date plus a stub, with actual-day accrual and day counts simplified to equal periods.
 - A pricing exercise, not investment advice.

@@ -37,9 +37,9 @@ def main():
            "## Curve", "", "| Tenor | Par yield % | Zero rate % (continuous) | Discount factor |", "| --- | --- | --- | --- |"]
     for label, t in {**cv.BILLS, **cv.BONDS}.items():
         if label in par:
-            out.append(f"| {label} | {par[label]:.2f} | {100 * float(c.zero(t)):.3f} | {float(c.discount(t)):.5f} |")
+            out.append(f"| {label.replace('Month', 'Mo')} | {par[label]:.2f} | {100 * float(c.zero(t)):.3f} | {float(c.discount(t)):.5f} |")
     out += ["", "Forward rates implied by the curve: " + ", ".join(
-        f"{a_:g}y to {b_:g}y {100 * c.forward(a_, b_):.2f}%" for a_, b_ in [(1, 2), (2, 5), (5, 10), (10, 20)]) + ".", ""]
+        f"{a_:g}y to {b_:g}y {100 * c.forward(a_, b_):.2f}%" for a_, b_ in [(1, 2), (2, 5), (5, 10), (10, 30)]) + ".", ""]
 
     wk = 10
     p10 = pr.bill_price(c, wk)
@@ -78,7 +78,8 @@ def main():
     pt = [(tt, par[l]) for l, tt in {**cv.BILLS, **cv.BONDS}.items() if l in par]
     ax[0].plot([p[0] for p in pt], [p[1] for p in pt], "o", color="#444", label="Treasury par yield")
     ax[0].plot(t, 100 * c.zero(t), "-", color="#27a", label="zero rate (bootstrapped)")
-    ax[0].plot(t, [100 * c.forward(max(x - 0.5, 0.01), x) for x in t], "--", color="#d55", label="6-month forward")
+    tf = t[t <= 10]  # past 10 years the linear par-yield interpolation makes the forward jump, so it is not drawn (see the README)
+    ax[0].plot(tf, [100 * c.forward(max(x - 0.5, 0.01), x) for x in tf], "--", color="#d55", label="6-month forward (to 10y)")
     ax[0].set_xlabel("years"); ax[0].set_ylabel("%"); ax[0].legend(fontsize=8); ax[0].set_title(f"Curve, {row['Date']}", fontsize=10)
     y = np.linspace(0.01, 0.09, 80)
     ax[1].plot(100 * y, [pr.price_from_yield(v, 0.05, 10.0) for v in y], color="#27a", label="price")

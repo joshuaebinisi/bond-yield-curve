@@ -7,7 +7,7 @@ Par yields from the US Treasury daily curve, bootstrapped to a discount curve. F
 | Tenor | Par yield % | Zero rate % (continuous) | Discount factor |
 | --- | --- | --- | --- |
 | 1 Mo | 4.29 | 4.282 | 0.99644 |
-| 1.5 Month | 4.30 | 4.288 | 0.99465 |
+| 1.5 Mo | 4.30 | 4.288 | 0.99465 |
 | 2 Mo | 4.35 | 4.334 | 0.99280 |
 | 3 Mo | 4.34 | 4.317 | 0.98927 |
 | 4 Mo | 4.45 | 4.417 | 0.98538 |
@@ -21,7 +21,7 @@ Par yields from the US Treasury daily curve, bootstrapped to a discount curve. F
 | 20 Yr | 5.47 | 5.582 | 0.32743 |
 | 30 Yr | 5.42 | 5.422 | 0.19660 |
 
-Forward rates implied by the curve: 1y to 2y 4.96%, 2y to 5y 4.91%, 5y to 10y 5.22%, 10y to 20y 6.12%.
+Forward rates implied by the curve: 1y to 2y 4.96%, 2y to 5y 4.91%, 5y to 10y 5.22%, 10y to 30y 5.61%.
 
 ## A 10-week bill
 
