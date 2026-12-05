@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bonds import curve as cv, pricing as pr, treasury  # noqa: E402
+from bonds import curve as cv, pricing as pr, smooth as sm, treasury  # noqa: E402
 
 
 def main():
@@ -40,6 +40,15 @@ def main():
             out.append(f"| {label.replace('Month', 'Mo')} | {par[label]:.2f} | {100 * float(c.zero(t)):.3f} | {float(c.discount(t)):.5f} |")
     out += ["", "Forward rates implied by the curve: " + ", ".join(
         f"{a_:g}y to {b_:g}y {100 * c.forward(a_, b_):.2f}%" for a_, b_ in [(1, 2), (2, 5), (5, 10), (10, 30)]) + ".", ""]
+
+    sc, sp, srmse = sm.smooth(c)
+    out += ["## Smoothing the forward curve (Nelson-Siegel-Svensson)", "",
+            f"A smooth curve fitted to the bootstrapped zero rates misses them by {srmse:.1f} bp on average. It reprices the par pillars to within "
+            f"{max(abs(e[3]) for e in sm.par_errors(sc, par)):.1f} bp of yield, which is the price of smoothness. Forwards, bootstrap against smooth:", "",
+            "| Period | Bootstrap % | Smooth % |", "| --- | --- | --- |"]
+    for a_, b_ in [(1, 2), (2, 5), (5, 10), (10, 20), (20, 30)]:
+        out.append(f"| {a_} to {b_} years | {100 * c.forward(a_, b_):.2f} | {100 * sc.forward(a_, b_):.2f} |")
+    out.append("")
 
     wk = 10
     p10 = pr.bill_price(c, wk)
@@ -78,8 +87,9 @@ def main():
     pt = [(tt, par[l]) for l, tt in {**cv.BILLS, **cv.BONDS}.items() if l in par]
     ax[0].plot([p[0] for p in pt], [p[1] for p in pt], "o", color="#444", label="Treasury par yield")
     ax[0].plot(t, 100 * c.zero(t), "-", color="#27a", label="zero rate (bootstrapped)")
-    tf = t[t <= 10]  # past 10 years the linear par-yield interpolation makes the forward jump, so it is not drawn (see the README)
+    tf = t[t <= 10]  # past 10 years the linear par-yield interpolation makes the forward jump, so the bootstrap line stops here (see the README)
     ax[0].plot(tf, [100 * c.forward(max(x - 0.5, 0.01), x) for x in tf], "--", color="#d55", label="6-month forward (to 10y)")
+    ax[0].plot(t, [100 * sc.forward(max(x - 0.5, 0.01), x) for x in t], "-", color="#2a7", label="6-month forward, smoothed")
     ax[0].set_xlabel("years"); ax[0].set_ylabel("%"); ax[0].legend(fontsize=8); ax[0].set_title(f"Curve, {row['Date']}", fontsize=10)
     y = np.linspace(0.01, 0.09, 80)
     ax[1].plot(100 * y, [pr.price_from_yield(v, 0.05, 10.0) for v in y], color="#27a", label="price")

@@ -68,3 +68,15 @@ def test_treasury_csv_parser():
     rows = tr.fetch(2026, text='Date,"1 Mo","6 Mo","10 Yr"\n12/03/2026,4.29,4.52,5.08\n12/02/2026,4.29,,5.07\n')
     assert rows[0] == {"Date": "12/03/2026", "1 Mo": 4.29, "6 Mo": 4.52, "10 Yr": 5.08}
     assert "6 Mo" not in rows[1]
+
+
+def test_smooth_curve_is_close_and_forwards_are_calmer():
+    from bonds import smooth as sm
+    c = cv.bootstrap(PAR)
+    s, p, rmse = sm.smooth(c)
+    assert rmse < 5.0  # basis points of zero rate across all nodes
+    assert np.all(np.diff(s.df) < 0)
+    grid = np.arange(1.0, 29.0, 0.5)
+    jump = lambda k: np.abs(np.diff([k.forward(x, x + 0.5) for x in grid])).max()
+    assert jump(s) < jump(c)  # smoother forwards than the linear-par bootstrap
+    assert max(abs(e[3]) for e in sm.par_errors(s, PAR)) < 10.0  # par pillars repriced within 10 bp

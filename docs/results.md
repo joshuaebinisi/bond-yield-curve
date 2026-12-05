@@ -23,6 +23,18 @@ Par yields from the US Treasury daily curve, bootstrapped to a discount curve. F
 
 Forward rates implied by the curve: 1y to 2y 4.96%, 2y to 5y 4.91%, 5y to 10y 5.22%, 10y to 30y 5.61%.
 
+## Smoothing the forward curve (Nelson-Siegel-Svensson)
+
+A smooth curve fitted to the bootstrapped zero rates misses them by 2.5 bp on average. It reprices the par pillars to within 4.4 bp of yield, which is the price of smoothness. Forwards, bootstrap against smooth:
+
+| Period | Bootstrap % | Smooth % |
+| --- | --- | --- |
+| 1 to 2 years | 4.96 | 4.96 |
+| 2 to 5 years | 4.91 | 4.95 |
+| 5 to 10 years | 5.22 | 5.19 |
+| 10 to 20 years | 6.12 | 5.98 |
+| 20 to 30 years | 5.10 | 5.14 |
+
 ## A 10-week bill
 
 Discount factor 0.99171, so a 100 face bill is worth 99.1713. A dealer would quote it at a bank discount rate of 4.262% and a bond-equivalent yield of 4.357%. The two differ because the discount rate is taken on face value over a 360 day year, while the yield is taken on price over 365.
